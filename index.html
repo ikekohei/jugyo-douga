@@ -1067,6 +1067,8 @@ function toast(msg, ms = 2600){ const t = $('toast'); t.textContent = msg; t.cla
 $('importBtn').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const files = [...e.target.files]; e.target.value = '';
+  // ファイルを受け取ったことをすぐ知らせる（これが出なければ、iPad側でファイルの受け渡しが止まっている）
+  if (files.length) toast(`${files.length === 1 ? files[0].name : files.length + '個のファイル'}を受け取りました（${(files.reduce((a, f) => a + f.size, 0) / 1048576).toFixed(1)}MB）`, 4000);
   for (const f of files){
     try {
       if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) await importPdf(f);
