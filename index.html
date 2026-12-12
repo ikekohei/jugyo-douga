@@ -203,6 +203,21 @@ dialog p{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.7}
 
 <div id="toast" role="status"></div>
 
+<dialog id="pickHelpDlg">
+  <h2>ファイルが開けないときは</h2>
+  <p style="color:var(--ink)">「開く」を押してもぐるぐる回ったまま進まないときは、Safariにたまったデータが受け渡しを邪魔していることがあります。次の手順で直ることが多いです。</p>
+  <ol style="font-size:14px;line-height:1.8;margin:10px 0 0;padding-left:1.4em">
+    <li>ファイルを選ぶ画面を「キャンセル」で閉じる</li>
+    <li>iPadの「設定」→「アプリ」→「Safari」→いちばん下の「詳細」→「Webサイトデータ」</li>
+    <li>「全Webサイトデータを削除」を押す</li>
+    <li>このアプリを開き直して、もう一度PDFを選ぶ</li>
+  </ol>
+  <p id="pickHelpNote"></p>
+  <div class="row">
+    <button id="pickHelpClose" class="primary">閉じる</button>
+  </div>
+</dialog>
+
 <dialog id="confirmDlg">
   <h2 id="confirmTitle"></h2>
   <p id="confirmText" style="color:var(--ink)"></p>
@@ -1064,8 +1079,29 @@ let toastT;
 function toast(msg, ms = 2600){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
 /* ---------- import ---------- */
-$('importBtn').onclick = () => $('file').click();
+// ファイルの受け渡しが止まっていそうなとき（30秒たっても届かない／長く待ってからキャンセルした）に、直し方を案内する
+let pickT0 = 0, pickTimer = null;
+function showPickHelp(){
+  if ($('pickHelpDlg').open) return;
+  $('pickHelpNote').textContent = standalone
+    ? 'ホーム画面のアイコンから開いているので、Safariのデータを消しても、このアプリのボードやライブラリは消えません。'
+    : '注意：いまSafariで開いているので、Safariのデータを消すと、このアプリのボードやライブラリも消えます。録画した動画は写真アプリにあるので消えません。';
+  $('pickHelpDlg').showModal();
+}
+$('pickHelpClose').onclick = () => $('pickHelpDlg').close();
+$('importBtn').onclick = () => {
+  pickT0 = Date.now(); clearTimeout(pickTimer);
+  pickTimer = setTimeout(showPickHelp, 30000);
+  $('file').click();
+};
+$('file').addEventListener('cancel', () => {
+  clearTimeout(pickTimer);
+  if (pickT0 && Date.now() - pickT0 > 10000) showPickHelp();
+  pickT0 = 0;
+});
 $('file').onchange = async e => {
+  clearTimeout(pickTimer); pickT0 = 0;
+  if ($('pickHelpDlg').open) $('pickHelpDlg').close();
   const files = [...e.target.files]; e.target.value = '';
   // ファイルを受け取ったことをすぐ知らせる（これが出なければ、iPad側でファイルの受け渡しが止まっている）
   if (files.length) toast(`${files.length === 1 ? files[0].name : files.length + '個のファイル'}を受け取りました（${(files.reduce((a, f) => a + f.size, 0) / 1048576).toFixed(1)}MB）`, 4000);
