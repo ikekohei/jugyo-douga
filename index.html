@@ -205,14 +205,15 @@ dialog p{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.7}
 
 <dialog id="pickHelpDlg">
   <h2>ファイルが開けないときは</h2>
-  <p style="color:var(--ink)">「開く」を押してもぐるぐる回ったまま進まないときは、Safariにたまったデータが受け渡しを邪魔していることがあります。次の手順で直ることが多いです。</p>
+  <p style="color:var(--ink)">「開く」を押してもぐるぐる回ったまま進まないときは、iPadの中でアプリ同士がファイルを渡す仕組みが固まっていることがあります。まず1を試してください。</p>
   <ol style="font-size:14px;line-height:1.8;margin:10px 0 0;padding-left:1.4em">
-    <li>ファイルを選ぶ画面を「キャンセル」で閉じる</li>
-    <li>iPadの「設定」→「アプリ」→「Safari」→いちばん下の「詳細」→「Webサイトデータ」</li>
-    <li>「全Webサイトデータを削除」を押す</li>
-    <li>このアプリを開き直して、もう一度PDFを選ぶ</li>
+    <li><b>iPadを強制再起動する</b>（いちばん効きます。データは消えません）<br>
+      ホームボタンのあるiPad：ホームボタンと上のボタンを同時に長押しし、Appleのロゴが出たら離す<br>
+      ホームボタンのないiPad：音量を上げるボタン→音量を下げるボタンを順に押してすぐ離し、上のボタンをAppleのロゴが出るまで長押し</li>
+    <li>それでも直らないとき：「設定」→「アプリ」→「Safari」→いちばん下の「詳細」→「Webサイトデータ」→「全Webサイトデータを削除」<br>
+      <span id="pickHelpNote"></span></li>
   </ol>
-  <p id="pickHelpNote"></p>
+  <p>Slackなど、ほかのアプリの「ほかのアプリで開く」もできなくなっているときも、1で直ります。</p>
   <div class="row">
     <button id="pickHelpClose" class="primary">閉じる</button>
   </div>
@@ -1084,8 +1085,8 @@ let pickT0 = 0, pickTimer = null;
 function showPickHelp(){
   if ($('pickHelpDlg').open) return;
   $('pickHelpNote').textContent = standalone
-    ? 'ホーム画面のアイコンから開いているので、Safariのデータを消しても、このアプリのボードやライブラリは消えません。'
-    : '注意：いまSafariで開いているので、Safariのデータを消すと、このアプリのボードやライブラリも消えます。録画した動画は写真アプリにあるので消えません。';
+    ? '（ホーム画面のアイコンから開いているので、このアプリのボードやライブラリは消えません）'
+    : '注意：いまSafariで開いているので、このアプリのボードやライブラリも消えます（録画した動画は写真アプリにあるので消えません）';
   $('pickHelpDlg').showModal();
 }
 $('pickHelpClose').onclick = () => $('pickHelpDlg').close();
